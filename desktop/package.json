@@ -1,0 +1,17 @@
+{
+  "name": "subforge-desktop",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Lightweight cross-platform Tauri v2 + Node SEA desktop wrapper for SubForge",
+  "scripts": {
+    "build:sidecar": "node ./scripts/build-sidecar.js",
+    "tauri": "tauri",
+    "dev": "npm run build:sidecar && tauri dev",
+    "build": "npm run build:sidecar && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0",
+    "esbuild": "^0.24.0",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

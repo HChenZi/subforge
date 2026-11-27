@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubForge Studio v0.0.1</title>
+  <link rel="stylesheet" href="/styles/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SF</div>
+      <div>
+        <h1>SubForge <span style="font-weight:400;opacity:.65;font-size:12px;">v0.0.1</span></h1>
+        <small data-i18n="appTagline">本地多语言 AI 字幕工坊</small>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="workspace" data-i18n="tabWorkspace">主工作台</button>
+      <button class="tab-btn" data-tab="models" data-i18n="tabModels">模型与引擎</button>
+      <button class="tab-btn" data-tab="workbench" data-i18n="tabWorkbench">双语质检台</button>
+      <button class="tab-btn" data-tab="settings" data-i18n="tabSettings">术语与设置</button>
+    </nav>
+
+    <div class="top-actions">
+      <span id="gpu-pill" class="pill">Detecting GPU...</span>
+      <button id="btn-locale" class="icon-btn">EN</button>
+      <button id="btn-theme" class="icon-btn">☀</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. WORKSPACE -->
+    <section id="view-workspace" class="view active">
+      <!-- Zero-Config First-Run Onboarding Banner -->
+      <div id="onboarding-card" class="card onboarding-card" style="display:none;">
+        <h2 data-i18n="onboardTitle">欢迎使用 SubForge — 一键配置本地 AI 字幕环境</h2>
+        <p class="catalog-meta" data-i18n="onboardBody"></p>
+        <div id="onboard-plan-summary" class="onboard-summary"></div>
+        <div class="check-row" style="margin-top:10px;">
+          <label><input type="checkbox" id="chk-onboard-mirror" /> <span data-i18n="mirrorToggle">开启 Hugging Face 国内镜像加速 (hf-mirror.com)</span></label>
+        </div>
+        <div id="onboard-progress-wrap" style="display:none;margin-top:10px;">
+          <div class="progress-track"><div id="onboard-progress-fill" class="progress-fill" style="width:0%"></div></div>
+          <div id="onboard-progress-text" class="catalog-meta"></div>
+        </div>
+        <div class="action-bar" style="justify-content:flex-start;margin-top:14px;">
+          <button id="btn-onboard-install" class="btn btn-primary btn-sm" data-i18n="btnOneClickSetup">一键下载并配置推荐套装</button>
+          <button id="btn-onboard-dismiss" class="btn btn-sm" data-i18n="btnSkipSetup">稍后手动配置</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="drop-zone" class="drop-zone">
+          <h3 data-i18n="dropTitle">拖入视频 / 音频文件，点击选择目标，或直接粘贴在线视频链接</h3>
+          <p data-i18n="dropSubtitle">支持 MP4 / MKV / MOV / MP3 / M4A / WAV、剧集目录及 YouTube / Bilibili 视频链接</p>
+          <div class="btn-row">
+            <button id="btn-pick-files" class="btn" data-i18n="btnPickFiles">选择音视频文件</button>
+            <button id="btn-pick-folder" class="btn" data-i18n="btnPickFolder">选择文件夹</button>
+            <button id="btn-clear-targets" class="btn" data-i18n="btnClear">清空列表</button>
+          </div>
+          <div class="url-bar">
+            <input type="text" id="inp-video-url" data-i18n-placeholder="urlPlaceholder" placeholder="粘贴 YouTube / Bilibili / 公开课视频链接 (需 yt-dlp)..." />
+            <button id="btn-add-url" class="btn btn-sm" data-i18n="btnAddUrl">添加链接</button>
+          </div>
+        </div>
+        <ul id="target-list" class="target-list"></ul>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span data-i18n="sourceLang">源语言</span>
+            <select id="sel-source-lang"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="targetLang">目标语言</span>
+            <select id="sel-target-lang"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="presetLabel">硬件与质量预设</span>
+            <select id="sel-preset"></select>
+          </label>
+        </div>
+
+        <div class="check-row">
+          <label><input type="checkbox" id="chk-bilingual" checked /> <span data-i18n="bilingualLabel">同时导出双语 SRT</span></label>
+          <label><input type="checkbox" id="chk-export-ass" /> <span data-i18n="exportAssLabel">导出双层样式 .ass</span></label>
+          <label><input type="checkbox" id="chk-export-vtt" /> <span data-i18n="exportVttLabel">导出 WebVTT (.vtt)</span></label>
+          <label><input type="checkbox" id="chk-burn-video" /> <span data-i18n="burnLabel">压制硬字幕 MP4</span></label>
+          <label><input type="checkbox" id="chk-retranslate" /> <span data-i18n="retranslateLabel">复用缓存 ASR 仅重译</span></label>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-start-job" class="btn btn-primary" data-i18n="btnStart">开始生成字幕</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="queueTitle">任务队列与实时进度</h2>
+        <div id="job-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. MODELS & ENGINES -->
+    <section id="view-models" class="view">
+      <div class="card">
+        <h2>
+          <span data-i18n="hwCardTitle">本机硬件与运行环境体检</span>
+          <button id="btn-refresh-hw" class="btn btn-sm" data-i18n="btnRefreshHw">重新探测</button>
+        </h2>
+        <div id="hw-details" class="catalog-meta"></div>
+        <div class="check-row" style="margin-top:12px;">
+          <label><input type="checkbox" id="chk-hf-mirror" /> <span data-i18n="mirrorToggle">开启 Hugging Face 国内镜像加速 (hf-mirror.com)</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="enginesSection">推理引擎与基础工具</h2>
+        <div id="engines-grid" class="catalog-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="modelsSection">AI 语音与翻译模型目录</h2>
+        <div id="models-grid" class="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. QC WORKBENCH -->
+    <section id="view-workbench" class="view">
+      <div class="card">
+        <h2 data-i18n="qcTitle">双语字幕与音视频同步质检台</h2>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="inp-qc-path" data-i18n-placeholder="qcLoadPlaceholder" placeholder="选择或粘贴 .qc.json 文件路径..." />
+          <button id="btn-browse-qc" class="btn" data-i18n="btnBrowseQc">浏览文件</button>
+          <button id="btn-load-qc" class="btn btn-primary btn-sm" data-i18n="btnLoadQc">加载校对文件</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="btn-row">
+            <button class="btn btn-sm qc-filter active" data-filter="all" data-i18n="filterAll">全部</button>
+            <button class="btn btn-sm qc-filter" data-filter="suspect" data-i18n="filterSuspect">待复核</button>
+            <button class="btn btn-sm qc-filter" data-filter="rejected" data-i18n="filterRejected">未通过</button>
+            <button class="btn btn-sm qc-filter" data-filter="polished" data-i18n="filterPolished">已复核/手改</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-burn-qc" class="btn btn-sm" data-i18n="btnBurnVideo">压制硬字幕 MP4</button>
+            <button id="btn-save-srt" class="btn btn-primary btn-sm" data-i18n="btnSaveSrt">保存并同步字幕</button>
+          </div>
+        </div>
+        <div id="qc-player-wrap" style="display:none;margin-bottom:12px;">
+          <video id="qc-player" controls crossorigin="anonymous" style="width:100%;max-height:300px;border-radius:8px;background:#000;">
+            <track id="qc-track" kind="subtitles" label="SubForge Bilingual" default />
+          </video>
+        </div>
+        <div id="qc-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 4. SETTINGS & GLOSSARY -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 data-i18n="settingsApiTitle">外部 OpenAI 兼容接口</h2>
+        <div class="controls-grid">
+          <label class="field">
+            <span data-i18n="settingsApiUrl">接口 URL</span>
+            <input type="text" id="set-llm-api" placeholder="http://127.0.0.1:11434/v1/chat/completions" />
+          </label>
+          <label class="field">
+            <span data-i18n="settingsModelName">模型名称</span>
+            <input type="text" id="set-llm-model" placeholder="qwen3.6-35b-a3b" />
+          </label>
+          <label class="field">
+            <span data-i18n="settingsApiKey">API Key</span>
+            <input type="password" id="set-llm-key" placeholder="sk-..." />
+          </label>
+        </div>
+        <div class="action-bar">
+          <button id="btn-save-settings" class="btn btn-primary btn-sm" data-i18n="btnSaveSettings">保存设置</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="glossaryTitle">保留术语表</h2>
+        <textarea id="txt-glossary-terms" rows="5"></textarea>
+        <h2 style="margin-top:16px;" data-i18n="glossaryRepTitle">确定性纠错替换规则 (Replacements JSON)</h2>
+        <textarea id="txt-glossary-replacements" rows="6" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;"></textarea>
+        <div class="action-bar">
+          <button id="btn-save-glossary" class="btn btn-primary btn-sm" data-i18n="btnSaveGlossary">保存术语库</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Disk Browser Modal (Pure Browser Mode Fallback) -->
+  <div id="modal-fs" class="modal-backdrop">
+    <div class="modal">
+      <h3 data-i18n="browseTitle">选择本地文件或目录</h3>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-fs-up" class="btn btn-sm" data-i18n="btnUpDir">返回上级</button>
+        <input type="text" id="inp-fs-cur" readonly />
+      </div>
+      <ul id="fs-entries" class="fs-list"></ul>
+      <div class="action-bar">
+        <button id="btn-fs-select-dir" class="btn btn-primary btn-sm" data-i18n="btnSelectCurrentDir">选择当前目录</button>
+        <button id="btn-fs-close" class="btn btn-sm" data-i18n="btnClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- License Confirmation Modal -->
+  <div id="modal-license" class="modal-backdrop">
+    <div class="modal">
+      <h3 data-i18n="licenseTitle">模型许可证确认</h3>
+      <p data-i18n="licenseBody"></p>
+      <p id="lic-info" style="font-weight:600;"></p>
+      <div class="action-bar">
+        <button id="btn-lic-accept" class="btn btn-primary btn-sm" data-i18n="btnAcceptDl">同意并开始下载</button>
+        <button id="btn-lic-close" class="btn btn-sm" data-i18n="btnClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

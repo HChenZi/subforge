@@ -1,0 +1,35 @@
+{
+  "hy-mt3": {
+    "id": "hy-mt3",
+    "label": "Tencent Hy-MT3 (1.8B / 7B / 30B-A3B)",
+    "supportsTerminologyBlock": true,
+    "sendDisableThinking": false,
+    "sampling": {
+      "temperature": 0.2,
+      "top_p": 0.6,
+      "top_k": 20,
+      "repeat_penalty": 1.05
+    },
+    "stop": []
+  },
+  "qwen-window": {
+    "id": "qwen-window",
+    "label": "Qwen 3.5 / 3.6 Sliding Window",
+    "supportsTerminologyBlock": true,
+    "sendDisableThinking": true,
+    "sampling": {
+      "temperature": 0.15
+    },
+    "stop": []
+  },
+  "openai-generic": {
+    "id": "openai-generic",
+    "label": "Generic OpenAI-Compatible API (Ollama / DeepSeek / GPT)",
+    "supportsTerminologyBlock": true,
+    "sendDisableThinking": false,
+    "sampling": {
+      "temperature": 0.15
+    },
+    "stop": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "subforge",
+  "version": "0.0.1",
+  "description": "Local-first multilingual video subtitle studio: word-aligned ASR + V4 DP segmentation + context-window LLM translation + deterministic QC + Tauri v2 / Web GUI",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "subforge-cli": "./src/cli.js",
+    "subforge": "./src/cli.js"
+  },
+  "files": [
+    "src/",
+    "subforge-cli",
+    "subforge-cli.cmd",
+    "skills/",
+    "config/default.json",
+    "config/local.example.json",
+    "config/glossary.json",
+    "config/engines.json",
+    "config/models.json",
+    "config/prompts/",
+    "scripts/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "subtitles",
+    "srt",
+    "asr",
+    "qwen3-asr",
+    "hy-mt3",
+    "crispasr",
+    "llama-cpp",
+    "llm-translation",
+    "forced-alignment",
+    "tauri",
+    "offline-ai"
+  ],
+  "scripts": {
+    "start": "node ./src/cli.js",
+    "gui": "node ./src/cli.js gui",
+    "doctor": "node ./src/cli.js doctor",
+    "models": "node ./src/cli.js models",
+    "run": "node ./src/cli.js run",
+    "batch": "node ./src/cli.js batch",
+    "polish": "node ./src/cli.js polish",
+    "audit": "node ./src/cli.js audit",
+    "clean-work": "node ./scripts/clean-workdir.js",
+    "test": "node --test --test-timeout=60000 ./test/*.test.js"
+  }
+}

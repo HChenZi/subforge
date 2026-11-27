@@ -1,0 +1,21 @@
+{
+  "mediaRoot": "/path/to/your/video-library",
+  "workDir": "./work",
+  "bilingual": true,
+  "asr": {
+    "exe": "/path/to/crispasr",
+    "backend": "qwen3-1.7b",
+    "model": "/path/to/qwen3-asr-1.7b-q8_0.gguf",
+    "alignerModel": "/path/to/qwen3-forced-aligner-0.6b-q8_0.gguf",
+    "hotwordsFile": ""
+  },
+  "translation": {
+    "mode": "batch",
+    "llm": {
+      "api": "http://127.0.0.1:8083/v1/chat/completions",
+      "apiKey": "",
+      "model": "qwen3.6-35b-a3b",
+      "batchSize": 20
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "engines": [
+    {
+      "id": "llama-cpp-vulkan",
+      "family": "llama-cpp",
+      "backend": "vulkan",
+      "displayName": "llama.cpp (Vulkan — Universal GPU)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "llama-.*-bin-win-vulkan-x64\\.zip$",
+          "executable": "llama-server.exe"
+        },
+        "linux-x64": {
+          "assetRegex": "llama-.*-bin-ubuntu-vulkan-x64\\.zip$",
+          "executable": "llama-server"
+        }
+      }
+    },
+    {
+      "id": "llama-cpp-cuda",
+      "family": "llama-cpp",
+      "backend": "cuda",
+      "displayName": "llama.cpp (CUDA 12.4 — NVIDIA)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "llama-.*-bin-win-cuda-12\\.4-x64\\.zip$",
+          "executable": "llama-server.exe"
+        }
+      }
+    },
+    {
+      "id": "llama-cpp-sycl",
+      "family": "llama-cpp",
+      "backend": "sycl",
+      "displayName": "llama.cpp (SYCL — Intel Arc)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "llama-.*-bin-win-sycl-x64\\.zip$",
+          "executable": "llama-server.exe"
+        }
+      }
+    },
+    {
+      "id": "llama-cpp-metal",
+      "family": "llama-cpp",
+      "backend": "metal",
+      "displayName": "llama.cpp (Metal — Apple Silicon)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "platforms": {
+        "darwin-arm64": {
+          "assetRegex": "llama-.*-bin-macos-arm64\\.zip$",
+          "executable": "llama-server"
+        },
+        "darwin-x64": {
+          "assetRegex": "llama-.*-bin-macos-x64\\.zip$",
+          "executable": "llama-server"
+        }
+      }
+    },
+    {
+      "id": "llama-cpp-cpu",
+      "family": "llama-cpp",
+      "backend": "cpu",
+      "displayName": "llama.cpp (CPU AVX2 Fallback)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "llama-.*-bin-win-cpu-x64\\.zip$",
+          "executable": "llama-server.exe"
+        },
+        "linux-x64": {
+          "assetRegex": "llama-.*-bin-ubuntu-x64\\.zip$",
+          "executable": "llama-server"
+        }
+      }
+    },
+    {
+      "id": "crispasr",
+      "family": "crispasr",
+      "backend": "vulkan",
+      "displayName": "CrispASR (Primary Word-Aligned Qwen3-ASR)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/crispasr/crispasr/blob/main/LICENSE",
+      "repo": "crispasr/crispasr",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "crispasr.*win.*x64.*\\.zip$",
+          "executable": "crispasr.exe"
+        },
+        "darwin-arm64": {
+          "assetRegex": "crispasr.*(?:macos|darwin).*arm64.*\\.(?:zip|tar\\.gz)$",
+          "executable": "crispasr"
+        },
+        "linux-x64": {
+          "assetRegex": "crispasr.*linux.*x64.*\\.(?:zip|tar\\.gz)$",
+          "executable": "crispasr"
+        }
+      }
+    },
+    {
+      "id": "whisper-cpp",
+      "family": "whisper-cpp",
+      "backend": "vulkan",
+      "displayName": "whisper.cpp (Fallback Word-Aligned ASR)",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE",
+      "repo": "ggml-org/whisper.cpp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "whisper-bin-x64\\.zip$",
+          "executable": "whisper-cli.exe"
+        }
+      }
+    },
+    {
+      "id": "ffmpeg-static",
+      "family": "ffmpeg",
+      "backend": "cpu",
+      "displayName": "FFmpeg (Audio Extraction)",
+      "license": "GPL-3.0 / LGPL",
+      "licenseUrl": "https://ffmpeg.org/legal.html",
+      "repo": "BtbN/FFmpeg-Builds",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "ffmpeg-master-latest-win64-lgpl\\.zip$",
+          "executable": "ffmpeg.exe"
+        },
+        "linux-x64": {
+          "assetRegex": "ffmpeg-master-latest-linux64-lgpl\\.tar\\.xz$",
+          "executable": "ffmpeg"
+        }
+      }
+    },
+    {
+      "id": "yt-dlp",
+      "family": "yt-dlp",
+      "backend": "cpu",
+      "displayName": "yt-dlp (Online Video URL Ingestion)",
+      "license": "Unlicense",
+      "licenseUrl": "https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
+      "repo": "yt-dlp/yt-dlp",
+      "platforms": {
+        "win32-x64": {
+          "assetRegex": "^yt-dlp\\.exe$",
+          "executable": "yt-dlp.exe"
+        },
+        "darwin-arm64": {
+          "assetRegex": "^yt-dlp_macos$",
+          "executable": "yt-dlp"
+        },
+        "darwin-x64": {
+          "assetRegex": "^yt-dlp_macos$",
+          "executable": "yt-dlp"
+        },
+        "linux-x64": {
+          "assetRegex": "^yt-dlp_linux$",
+          "executable": "yt-dlp"
+        }
+      }
+    }
+  ]
+}

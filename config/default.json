@@ -1,0 +1,107 @@
+{
+  "pipelineVersion": "0.0.1",
+  "sourceLang": "en",
+  "targetLang": "zh-CN",
+  "preset": "auto",
+  "mediaRoot": "./media",
+  "driveRootAliases": {},
+  "workDir": "./work",
+  "legacyWorkDir": "",
+  "keepWorkWav": false,
+  "bilingual": true,
+  "asr": {
+    "provider": "crispasr",
+    "exe": "crispasr",
+    "backend": "qwen3-1.7b",
+    "model": "./models/qwen3-asr-1.7b-q8_0.gguf",
+    "alignerModel": "./models/qwen3-forced-aligner-0.6b-q8_0.gguf",
+    "hotwordsFile": "",
+    "vulkanDevice": "0",
+    "language": "en",
+    "extraArgs": []
+  },
+  "segmentation": {
+    "maxChars": 84,
+    "minDur": 1.2,
+    "maxDur": 6.0,
+    "gapStrongMs": 350,
+    "maxMergeSilenceSec": 0.8,
+    "cpsMax": 17,
+    "leadOutExtendMaxSec": 0.35,
+    "minNeighborGapSec": 0.06,
+    "regroupOfficialSrt": true
+  },
+  "translation": {
+    "mode": "batch",
+    "promptPreset": "auto",
+    "llm": {
+      "candidateApis": [
+        "http://127.0.0.1:8084/v1/chat/completions",
+        "http://127.0.0.1:8083/v1/chat/completions",
+        "http://127.0.0.1:8082/v1/chat/completions",
+        "http://127.0.0.1:8080/v1/chat/completions",
+        "http://127.0.0.1:11434/v1/chat/completions"
+      ],
+      "api": "",
+      "apiKey": "",
+      "model": "",
+      "batchSize": 20,
+      "prevContextLines": 3,
+      "nextContextLines": 2,
+      "concurrency": 1,
+      "temperature": 0.15,
+      "disableThinking": true,
+      "timeoutMs": 240000
+    },
+    "primary": {
+      "api": "http://127.0.0.1:8080/v1/chat/completions",
+      "apiKey": "",
+      "model": "hy-mt",
+      "concurrency": 4,
+      "timeoutMs": 90000,
+      "maxRetries": 3
+    },
+    "fallback": {
+      "enabled": true,
+      "api": "http://127.0.0.1:8083/v1/chat/completions",
+      "apiKey": "",
+      "model": "",
+      "concurrency": 1,
+      "contextWindow": 2,
+      "timeoutMs": 180000
+    }
+  },
+  "polish": {
+    "polishVersion": "2.0-llm",
+    "maxTargetsPerBatch": 14,
+    "neighborRadius": 2
+  },
+  "formatting": {
+    "maxCharsPerLine": 0,
+    "exportAss": false,
+    "exportVtt": false,
+    "burnSubtitles": false
+  },
+  "runtime": {
+    "managed": false,
+    "dataDir": "",
+    "hfMirror": false,
+    "hfEndpoint": "https://huggingface.co",
+    "hfMirrorEndpoint": "https://hf-mirror.com",
+    "githubMirrorPrefix": "",
+    "ffmpegExe": "ffmpeg",
+    "idleUnloadSec": 300,
+    "preferredBackend": "auto",
+    "extraModelDirs": [],
+    "acceptedLicenses": []
+  },
+  "gui": {
+    "host": "127.0.0.1",
+    "port": 3210,
+    "locale": "zh-CN",
+    "theme": "dark"
+  },
+  "batch": {
+    "skipDirRegex": "^_"
+  }
+}

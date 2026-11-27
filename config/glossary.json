@@ -1,0 +1,32 @@
+{
+  "description": "Deterministic post-translation normalization & protected technical terms",
+  "replacements": [
+    { "pattern": "(?:Claude|克劳德)\\s*代码", "flags": "gi", "replace": "Claude Code" },
+    { "pattern": "克劳德", "flags": "g", "replace": "Claude" },
+    { "pattern": "人类学(?:性的|公司|主义)?", "flags": "g", "whenSourceHas": "Anthropic", "replace": "Anthropic" },
+    { "pattern": "人类主义", "flags": "g", "whenSourceHas": "Anthropic", "replace": "Anthropic" },
+    { "pattern": "开放人工智能", "flags": "g", "whenSourceHas": "OpenAI", "replace": "OpenAI" },
+    { "pattern": "吉特哈布", "flags": "g", "whenSourceHas": "GitHub", "replace": "GitHub" },
+    { "pattern": "库伯内特斯|库伯奈蒂斯", "flags": "g", "whenSourceHas": "Kubernetes", "replace": "Kubernetes" },
+    { "pattern": "普罗米修斯", "flags": "g", "whenSourceHas": "Prometheus", "replace": "Prometheus" },
+    { "pattern": "格拉法纳", "flags": "g", "whenSourceHas": "Grafana", "replace": "Grafana" },
+    { "pattern": "树莓派", "flags": "g", "whenSourceHas": "Raspberry Pi", "replace": "树莓派" }
+  ],
+  "allowedAsciiTerms": [
+    "Claude Code", "Claude", "Anthropic", "OpenAI", "xAI", "ChatGPT", "GPT", "Codex", "Cursor", "Copilot",
+    "Gemini", "Google", "Apple", "Microsoft", "Amazon", "AWS", "GCP", "Azure", "Cloudflare", "GitHub", "GitLab",
+    "Docker", "Kubernetes", "Terraform", "Vercel", "Stripe", "Binance", "Nginx", "Apache", "Redis", "Postgres",
+    "PostgreSQL", "MySQL", "MongoDB", "Kafka", "RabbitMQ", "Prometheus", "Grafana", "Elasticsearch", "Kibana",
+    "Jenkins", "Linux", "Ubuntu", "CentOS", "RedHat", "RHEL", "RHEL8", "Debian", "Alpine", "Arch", "macOS",
+    "Windows", "Bash", "Zsh", "Python", "Node.js", "Node", "TypeScript", "JavaScript", "Java", "Rust", "Go",
+    "C++", "C#", "PHP", "Ruby", "Tomcat", "FastAPI", "VirtualBox", "lsblk", "wget", "VPC", "EFS", "EBS", "SES",
+    "SNS", "SQS", "EC2", "S3", "IAM", "Route 53", "CloudFront", "CNAME", "DNS", "TTL", "TLS", "SSL", "HTTP",
+    "HTTPS", "TCP", "UDP", "SSH", "SMTP", "IPv4", "IPv6", "API", "SDK", "CLI", "JSON", "YAML", "SQL", "HTML",
+    "CSS", "URL", "URI", "UUID", "JWT", "OAuth", "CORS", "REST", "gRPC", "CVE", "SLO", "SLI", "SLA", "SRE",
+    "OOM", "LLM", "LoRA", "RLHF", "TPU", "GPU", "CPU", "VRAM", "CNN", "SEC", "EDGAR", "Wikimedia", "CEO", "CTO",
+    "SaaS", "MVP", "ROI", "KPI", "WebAssembly", "WASM", "Tinkercad", "Arduino", "LED", "USB", "IDE", "VSCode",
+    "VS Code", "Vim", "SELinux", "GRUB", "systemd", "NFS", "Samba", "OpenSSH", "apt", "dpkg", "systemctl",
+    "chmod", "chown", "inode", "tar", "gzip", "curl", "sudo", "cp", "man", "Udemy", "Telegram", "CrowdStrike",
+    "Product Hunt", "Sol", "Terra", "Luna", "Opus"
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules/
+/work/
+/runtime/
+/tmp/
+/logs/
+*.log
+config/local.json
+.env
+.DS_Store
+Thumbs.db
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/
