@@ -71,8 +71,12 @@ async function main() {
   if (process.platform !== 'win32') {
     fs.chmodSync(installedBin, 0o755);
   }
-  for (const cfgFile of ['default.json', 'engines.json', 'models.json', 'glossary.json', 'languages.json']) {
+  for (const cfgFile of ['default.json', 'engines.json', 'models.json', 'glossary.json']) {
     fs.copyFileSync(path.resolve('config', cfgFile), path.join(installDir, 'config', cfgFile));
+  }
+  const promptsDir = path.resolve('config', 'prompts');
+  if (fs.existsSync(promptsDir)) {
+    fs.cpSync(promptsDir, path.join(installDir, 'config', 'prompts'), { recursive: true });
   }
 
   const baseEnv = {
