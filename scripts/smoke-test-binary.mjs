@@ -139,62 +139,69 @@ async function main() {
     let stderrBuf = '';
     sidecar.stderr.on('data', (d) => (stderrBuf += d.toString()));
 
-    const handshake = await new Promise((resolve, reject) => {
-      let buf = '';
-      const timer = setTimeout(() => {
-        sidecar.kill();
-        reject(new Error(`Sidecar handshake timeout. stderr: ${stderrBuf}`));
-      }, 20000);
-      sidecar.stdout.on('data', (chunk) => {
-        buf += chunk.toString();
-        const nl = buf.indexOf('\n');
-        if (nl >= 0) {
-          clearTimeout(timer);
-          try {
-            resolve(JSON.parse(buf.slice(0, nl).trim()));
-          } catch (e) {
-            reject(new Error(`Invalid handshake line: ${buf.slice(0, nl)}`));
+    try {
+      const handshake = await new Promise((resolve, reject) => {
+        let buf = '';
+        const timer = setTimeout(() => {
+          sidecar.kill();
+          reject(new Error(`Sidecar handshake timeout. stderr: ${stderrBuf}`));
+        }, 20000);
+        sidecar.stdout.on('data', (chunk) => {
+          buf += chunk.toString();
+          const nl = buf.indexOf('\n');
+          if (nl >= 0) {
+            clearTimeout(timer);
+            try {
+              resolve(JSON.parse(buf.slice(0, nl).trim()));
+            } catch (e) {
+              reject(new Error(`Invalid handshake line: ${buf.slice(0, nl)}`));
+            }
           }
-        }
+        });
+        sidecar.on('exit', (code) => {
+          clearTimeout(timer);
+          reject(new Error(`Sidecar exited early (${code}). stderr: ${stderrBuf}`));
+        });
       });
-      sidecar.on('exit', (code) => {
-        clearTimeout(timer);
-        reject(new Error(`Sidecar exited early (${code}). stderr: ${stderrBuf}`));
+
+      if (!handshake.ready || !handshake.port || !handshake.token) {
+        throw new Error(`Bad handshake payload: ${JSON.stringify(handshake)}`);
+      }
+      const baseUrl = `http://127.0.0.1:${handshake.port}`;
+      const headers = { 'X-SubForge-Token': handshake.token };
+
+      const uiRes = await fetch(`${baseUrl}/`);
+      const uiHtml = await uiRes.text();
+      if (!uiRes.ok || !uiHtml.includes('SubForge')) {
+        throw new Error(`Web UI failed (${uiRes.status})`);
+      }
+      const statusRes = await fetch(`${baseUrl}/api/system/status`, { headers });
+      if (!statusRes.ok) throw new Error(`/api/system/status failed (${statusRes.status})`);
+      const catRes = await fetch(`${baseUrl}/api/catalog`, { headers });
+      if (!catRes.ok) throw new Error(`/api/catalog failed (${catRes.status})`);
+      const planRes = await fetch(`${baseUrl}/api/setup/plan`, { headers });
+      if (!planRes.ok) throw new Error(`/api/setup/plan failed (${planRes.status})`);
+
+      // Close stdin and verify clean exit
+      const exitCode = await new Promise((resolve, reject) => {
+        const t = setTimeout(() => {
+          sidecar.kill();
+          reject(new Error('Sidecar did not exit cleanly after stdin EOF'));
+        }, 10000);
+        sidecar.once('exit', (code) => {
+          clearTimeout(t);
+          resolve(code);
+        });
+        sidecar.stdin.end();
       });
-    });
-
-    if (!handshake.ready || !handshake.port || !handshake.token) {
-      throw new Error(`Bad handshake payload: ${JSON.stringify(handshake)}`);
-    }
-    const baseUrl = `http://127.0.0.1:${handshake.port}`;
-    const headers = { 'X-SubForge-Token': handshake.token };
-
-    const uiRes = await fetch(`${baseUrl}/`);
-    const uiHtml = await uiRes.text();
-    if (!uiRes.ok || !uiHtml.includes('SubForge')) {
-      throw new Error(`Web UI failed (${uiRes.status})`);
-    }
-    const statusRes = await fetch(`${baseUrl}/api/system/status`, { headers });
-    if (!statusRes.ok) throw new Error(`/api/system/status failed (${statusRes.status})`);
-    const catRes = await fetch(`${baseUrl}/api/catalog`, { headers });
-    if (!catRes.ok) throw new Error(`/api/catalog failed (${catRes.status})`);
-    const planRes = await fetch(`${baseUrl}/api/setup/plan`, { headers });
-    if (!planRes.ok) throw new Error(`/api/setup/plan failed (${planRes.status})`);
-
-    // Close stdin and verify clean exit
-    const exitCode = await new Promise((resolve, reject) => {
-      const t = setTimeout(() => {
+      if (exitCode !== 0) throw new Error(`Sidecar exited with code ${exitCode}`);
+      console.log(`[smoke]   OK: handshake port=${handshake.port}, UI+API healthy, clean stdin-EOF exit`);
+    } finally {
+      if (sidecar.exitCode === null) {
         sidecar.kill();
-        reject(new Error('Sidecar did not exit cleanly after stdin EOF'));
-      }, 10000);
-      sidecar.once('exit', (code) => {
-        clearTimeout(t);
-        resolve(code);
-      });
-      sidecar.stdin.end();
-    });
-    if (exitCode !== 0) throw new Error(`Sidecar exited with code ${exitCode}`);
-    console.log(`[smoke]   OK: handshake port=${handshake.port}, UI+API healthy, clean stdin-EOF exit`);
+        await new Promise((r) => sidecar.once('exit', r));
+      }
+    }
 
     // 5. Verify live engine catalog resolution for this OS/arch
     console.log(`[smoke] 5/6 Verifying live GitHub Release engine assets for ${platformKey}...`);

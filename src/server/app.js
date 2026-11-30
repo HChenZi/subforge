@@ -239,28 +239,59 @@ export async function createSubForgeServer(opts = {}) {
     }
 
     try {
-      // Static Web UI
+      // Static Web UI (disk first, fallback to Node 22 SEA embedded assets for standalone subforge-cli)
       if (req.method === 'GET' && !pathname.startsWith('/api/')) {
-        const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+        const rel = (pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')).replace(/\\/g, '/');
+        if (rel.includes('..')) {
+          res.writeHead(400);
+          res.end('Bad Request');
+          return;
+        }
         const full = path.resolve(WEB_ROOT, rel);
-        if (!full.startsWith(WEB_ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
-          res.writeHead(404);
-          res.end('Not Found');
+        const onDisk = full.startsWith(WEB_ROOT) && fs.existsSync(full) && !fs.statSync(full).isDirectory();
+        const ext = path.extname(rel).toLowerCase();
+
+        if (onDisk) {
+          if (ext === '.html') {
+            let html = fs.readFileSync(full, 'utf8');
+            html = html.replace(
+              '</head>',
+              `<script>window.__SUBFORGE_TOKEN__=${JSON.stringify(sessionToken)};</script></head>`
+            );
+            res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store' });
+            res.end(html);
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          fs.createReadStream(full).pipe(res);
           return;
         }
-        const ext = path.extname(full).toLowerCase();
-        if (ext === '.html') {
-          let html = fs.readFileSync(full, 'utf8');
-          html = html.replace(
-            '</head>',
-            `<script>window.__SUBFORGE_TOKEN__=${JSON.stringify(sessionToken)};</script></head>`
-          );
-          res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store' });
-          res.end(html);
-          return;
-        }
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-        fs.createReadStream(full).pipe(res);
+
+        // Fallback: Node 22 Single Executable Application (SEA) embedded web/* assets
+        try {
+          const seaMod = await import('node:sea');
+          const sea = seaMod?.default || seaMod;
+          if (sea?.isSea?.()) {
+            const assetKey = `web/${rel}`;
+            if (ext === '.html') {
+              let html = sea.getAsset(assetKey, 'utf8');
+              html = html.replace(
+                '</head>',
+                `<script>window.__SUBFORGE_TOKEN__=${JSON.stringify(sessionToken)};</script></head>`
+              );
+              res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store' });
+              res.end(html);
+              return;
+            }
+            const buf = Buffer.from(sea.getRawAsset(assetKey));
+            res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+            res.end(buf);
+            return;
+          }
+        } catch { /* not running as SEA or asset not found */ }
+
+        res.writeHead(404);
+        res.end('Not Found');
         return;
       }
 

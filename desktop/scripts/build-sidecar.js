@@ -66,7 +66,24 @@ execFileSync(
   { stdio: 'inherit', shell: process.platform === 'win32' }
 );
 
-// 2. Generate Node SEA preparation blob
+// 2. Collect static Web UI assets (`src/web/*`) so standalone `subforge-cli gui` works anywhere
+const webRoot = path.join(REPO_ROOT, 'src', 'web');
+const seaAssets = {};
+if (fs.existsSync(webRoot)) {
+  const walkWeb = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkWeb(full);
+      else {
+        const rel = path.relative(webRoot, full).replace(/\\/g, '/');
+        seaAssets[`web/${rel}`] = full;
+      }
+    }
+  };
+  walkWeb(webRoot);
+}
+
+// 3. Generate Node SEA preparation blob
 fs.writeFileSync(
   seaConfigPath,
   JSON.stringify(
@@ -75,6 +92,7 @@ fs.writeFileSync(
       output: blobPath,
       disableExperimentalSEAWarning: true,
       useCodeCache: true,
+      assets: seaAssets,
     },
     null,
     2
