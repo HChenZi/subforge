@@ -231,8 +231,8 @@ test('WebVTT, Layered ASS & FFmpeg Burn Filter Escaping', async () => {
 
   const escaped = escapeFfmpegFilterPath("C:\\Videos\\ Bob's [Lab]\\talk.zh-en.ass");
   assert.ok(escaped.includes('\\:') && escaped.includes("\\'") && escaped.includes('\\['));
-  assert.ok(buildSubtitleBurnFilter('demo.ass').startsWith("ass='"));
-  assert.ok(buildSubtitleBurnFilter('demo.srt').startsWith("subtitles='"));
+  assert.ok(buildSubtitleBurnFilter('demo.ass').startsWith("ass=filename='"));
+  assert.ok(buildSubtitleBurnFilter('demo.srt').startsWith("subtitles=filename='"));
 
   const tmpBurn = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-burn-'));
   try {

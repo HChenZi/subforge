@@ -27,9 +27,9 @@ export function buildSubtitleBurnFilter(subtitlePath) {
   const ext = path.extname(subtitlePath).toLowerCase();
   const escaped = escapeFfmpegFilterPath(subtitlePath);
   if (ext === '.ass' || ext === '.ssa') {
-    return `ass='${escaped}'`;
+    return `ass=filename='${escaped}'`;
   }
-  return `subtitles='${escaped}'`;
+  return `subtitles=filename='${escaped}'`;
 }
 
 export async function burnSubtitlesToVideo({
