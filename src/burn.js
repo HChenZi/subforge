@@ -86,7 +86,15 @@ export async function burnSubtitlesToVideo({
     if (err.code === 'ENOENT') {
       throw new Error(`\`${ffmpegExe}\` executable not found. Install FFmpeg via SubForge Models & Engines.`);
     }
-    const stderrTail = err.stderr ? `\n${String(err.stderr).trim().slice(-600)}` : '';
+    const stderrText = String(err.stderr || '').trim();
+    if (/No such filter:\s*'?(?:ass|subtitles)'?/i.test(stderrText)) {
+      const hint =
+        process.platform === 'darwin'
+          ? 'On macOS, Homebrew default `ffmpeg` omits libass; run `brew install ffmpeg-full` (SubForge will auto-detect it).'
+          : 'Install an FFmpeg build compiled with `--enable-libass`.';
+      throw new Error(`FFmpeg at \`${ffmpegExe}\` does not include the libass subtitle filter. ${hint}`);
+    }
+    const stderrTail = stderrText ? `\n${stderrText.slice(-600)}` : '';
     if (stderrTail) {
       throw new Error(`${err.message}${stderrTail}`);
     }

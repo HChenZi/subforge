@@ -27,9 +27,11 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      - name: Ensure FFmpeg is available (macOS)
+      - name: Ensure FFmpeg with libass is available (macOS)
         if: matrix.platform == 'macos-latest'
-        run: brew install ffmpeg
+        run: |
+          brew install ffmpeg-full
+          echo "/opt/homebrew/opt/ffmpeg-full/bin" >> "$GITHUB_PATH"
 
       - name: Run core unit tests
         timeout-minutes: 5

@@ -80,10 +80,18 @@ export async function discoverLocalEnvironment(cfg = {}) {
   const ext = process.platform === 'win32' ? '.exe' : '';
 
   // 1. Discover binaries
+  const macFfmpegFull =
+    process.platform === 'darwin'
+      ? ['/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg', '/usr/local/opt/ffmpeg-full/bin/ffmpeg'].find((p) =>
+          fs.existsSync(p)
+        ) || null
+      : null;
+
   const ffmpegExe =
     (cfg.runtime?.ffmpegExe && fs.existsSync(cfg.runtime.ffmpegExe) ? cfg.runtime.ffmpegExe : null) ||
     state.linkedEngines?.ffmpeg ||
     findFileRecursive(path.join(enginesDir, 'ffmpeg-static'), [`ffmpeg${ext}`]) ||
+    macFfmpegFull ||
     (await whichBinary(`ffmpeg${ext}`)) ||
     (process.platform === 'darwin' && fs.existsSync('/opt/homebrew/bin/ffmpeg') ? '/opt/homebrew/bin/ffmpeg' : null);
 
