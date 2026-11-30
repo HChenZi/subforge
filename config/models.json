@@ -8,7 +8,7 @@
       "displayName": "Qwen3-ASR 1.7B (Q8_0)",
       "description": "High-accuracy multilingual speech recognition model (52 languages).",
       "source": {
-        "hf": "crispasr/qwen3-asr-gguf",
+        "hf": "cstr/qwen3-asr-1.7b-GGUF",
         "file": "qwen3-asr-1.7b-q8_0.gguf"
       },
       "sizeBytes": 2150000000,
@@ -26,7 +26,7 @@
       "displayName": "Qwen3-ASR 0.6B (Q8_0 — Fast/Low VRAM)",
       "description": "Lightweight multilingual ASR for CPU or <=6 GB VRAM GPUs.",
       "source": {
-        "hf": "crispasr/qwen3-asr-gguf",
+        "hf": "cstr/qwen3-asr-0.6b-GGUF",
         "file": "qwen3-asr-0.6b-q8_0.gguf"
       },
       "sizeBytes": 820000000,
@@ -44,7 +44,7 @@
       "displayName": "Qwen3 ForcedAligner 0.6B (Q8_0)",
       "description": "Word-level CTC timestamp aligner required for V4 syntactic segmentation.",
       "source": {
-        "hf": "crispasr/qwen3-asr-gguf",
+        "hf": "cstr/qwen3-forced-aligner-0.6b-GGUF",
         "file": "qwen3-forced-aligner-0.6b-q8_0.gguf"
       },
       "sizeBytes": 780000000,
@@ -208,7 +208,7 @@
       "description": "Flagship 35B MoE model excelling at fixing heavily accented ASR mishearings in terminal/coding screencasts.",
       "source": {
         "hf": "unsloth/Qwen3.6-35B-A3B-GGUF",
-        "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf"
+        "file": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
       },
       "sizeBytes": 21200000000,
       "sha256": "",

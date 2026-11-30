@@ -280,7 +280,7 @@ async function main() {
       const platSpec = engine?.platforms?.[plat];
       if (!engine || !platSpec) continue;
       log.log(`[setup] Downloading engine: ${engine.displayName}...`);
-      const asset = await resolveGitHubReleaseAsset(engine.repo, platSpec.assetRegex, dlCfg);
+      const asset = await resolveGitHubReleaseAsset(platSpec.repo || engine.repo, platSpec.assetRegex, dlCfg);
       const targetDir = path.join(getEnginesDir(dlCfg), engine.id);
       fs.mkdirSync(targetDir, { recursive: true });
       if (isArchiveAsset(asset.name)) {

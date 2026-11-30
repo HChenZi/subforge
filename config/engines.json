@@ -11,11 +11,15 @@
       "repo": "ggml-org/llama.cpp",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "llama-.*-bin-win-vulkan-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-win-vulkan-x64\\.zip$",
           "executable": "llama-server.exe"
         },
         "linux-x64": {
-          "assetRegex": "llama-.*-bin-ubuntu-vulkan-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-ubuntu-vulkan-x64\\.(?:tar\\.gz|zip)$",
+          "executable": "llama-server"
+        },
+        "linux-arm64": {
+          "assetRegex": "^llama-.*-bin-ubuntu-vulkan-arm64\\.(?:tar\\.gz|zip)$",
           "executable": "llama-server"
         }
       }
@@ -30,7 +34,7 @@
       "repo": "ggml-org/llama.cpp",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "llama-.*-bin-win-cuda-12\\.4-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-win-cuda-12\\.4-x64\\.zip$",
           "executable": "llama-server.exe"
         }
       }
@@ -45,7 +49,7 @@
       "repo": "ggml-org/llama.cpp",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "llama-.*-bin-win-sycl-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-win-sycl-x64\\.zip$",
           "executable": "llama-server.exe"
         }
       }
@@ -60,11 +64,11 @@
       "repo": "ggml-org/llama.cpp",
       "platforms": {
         "darwin-arm64": {
-          "assetRegex": "llama-.*-bin-macos-arm64\\.zip$",
+          "assetRegex": "^llama-.*-bin-macos-arm64\\.(?:tar\\.gz|zip)$",
           "executable": "llama-server"
         },
         "darwin-x64": {
-          "assetRegex": "llama-.*-bin-macos-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-macos-x64\\.(?:tar\\.gz|zip)$",
           "executable": "llama-server"
         }
       }
@@ -79,11 +83,15 @@
       "repo": "ggml-org/llama.cpp",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "llama-.*-bin-win-cpu-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-win-cpu-x64\\.zip$",
           "executable": "llama-server.exe"
         },
         "linux-x64": {
-          "assetRegex": "llama-.*-bin-ubuntu-x64\\.zip$",
+          "assetRegex": "^llama-.*-bin-ubuntu-x64\\.(?:tar\\.gz|zip)$",
+          "executable": "llama-server"
+        },
+        "linux-arm64": {
+          "assetRegex": "^llama-.*-bin-ubuntu-arm64\\.(?:tar\\.gz|zip)$",
           "executable": "llama-server"
         }
       }
@@ -94,19 +102,27 @@
       "backend": "vulkan",
       "displayName": "CrispASR (Primary Word-Aligned Qwen3-ASR)",
       "license": "MIT",
-      "licenseUrl": "https://github.com/crispasr/crispasr/blob/main/LICENSE",
-      "repo": "crispasr/crispasr",
+      "licenseUrl": "https://github.com/CrispStrobe/CrispASR/blob/main/LICENSE",
+      "repo": "CrispStrobe/CrispASR",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "crispasr.*win.*x64.*\\.zip$",
+          "assetRegex": "^crispasr-windows-x86_64-vulkan\\.zip$",
           "executable": "crispasr.exe"
         },
         "darwin-arm64": {
-          "assetRegex": "crispasr.*(?:macos|darwin).*arm64.*\\.(?:zip|tar\\.gz)$",
+          "assetRegex": "^crispasr-macos-arm64\\.tar\\.gz$",
+          "executable": "crispasr"
+        },
+        "darwin-x64": {
+          "assetRegex": "^crispasr-macos-x86_64\\.tar\\.gz$",
           "executable": "crispasr"
         },
         "linux-x64": {
-          "assetRegex": "crispasr.*linux.*x64.*\\.(?:zip|tar\\.gz)$",
+          "assetRegex": "^crispasr-linux-x86_64-vulkan\\.tar\\.gz$",
+          "executable": "crispasr"
+        },
+        "linux-arm64": {
+          "assetRegex": "^crispasr-linux-arm64\\.tar\\.gz$",
           "executable": "crispasr"
         }
       }
@@ -121,8 +137,16 @@
       "repo": "ggml-org/whisper.cpp",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "whisper-bin-x64\\.zip$",
+          "assetRegex": "^whisper-bin-x64\\.zip$",
           "executable": "whisper-cli.exe"
+        },
+        "linux-x64": {
+          "assetRegex": "^whisper-bin-ubuntu-x64\\.tar\\.gz$",
+          "executable": "whisper-cli"
+        },
+        "linux-arm64": {
+          "assetRegex": "^whisper-bin-ubuntu-arm64\\.tar\\.gz$",
+          "executable": "whisper-cli"
         }
       }
     },
@@ -130,17 +154,31 @@
       "id": "ffmpeg-static",
       "family": "ffmpeg",
       "backend": "cpu",
-      "displayName": "FFmpeg (Audio Extraction)",
+      "displayName": "FFmpeg (Audio Extraction & Subtitle Burn-in)",
       "license": "GPL-3.0 / LGPL",
       "licenseUrl": "https://ffmpeg.org/legal.html",
-      "repo": "BtbN/FFmpeg-Builds",
+      "repo": "FFmpeg-Builds/FFmpeg-Builds",
       "platforms": {
         "win32-x64": {
-          "assetRegex": "ffmpeg-master-latest-win64-lgpl\\.zip$",
+          "assetRegex": "^ffmpeg-master-latest-win64-lgpl\\.zip$",
           "executable": "ffmpeg.exe"
         },
         "linux-x64": {
-          "assetRegex": "ffmpeg-master-latest-linux64-lgpl\\.tar\\.xz$",
+          "assetRegex": "^ffmpeg-master-latest-linux64-lgpl\\.tar\\.xz$",
+          "executable": "ffmpeg"
+        },
+        "linux-arm64": {
+          "assetRegex": "^ffmpeg-master-latest-linuxarm64-lgpl\\.tar\\.xz$",
+          "executable": "ffmpeg"
+        },
+        "darwin-arm64": {
+          "repo": "eugeneware/ffmpeg-static",
+          "assetRegex": "^ffmpeg-darwin-arm64$",
+          "executable": "ffmpeg"
+        },
+        "darwin-x64": {
+          "repo": "eugeneware/ffmpeg-static",
+          "assetRegex": "^ffmpeg-darwin-x64$",
           "executable": "ffmpeg"
         }
       }
@@ -168,6 +206,10 @@
         },
         "linux-x64": {
           "assetRegex": "^yt-dlp_linux$",
+          "executable": "yt-dlp"
+        },
+        "linux-arm64": {
+          "assetRegex": "^yt-dlp_linux_aarch64$",
           "executable": "yt-dlp"
         }
       }

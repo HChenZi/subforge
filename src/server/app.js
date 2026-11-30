@@ -175,7 +175,7 @@ export async function createSubForgeServer(opts = {}) {
       if (!engine) throw new Error(`Unknown engine: ${id}`);
       const platSpec = engine.platforms?.[getPlatformKey()];
       if (!platSpec) throw new Error(`Engine ${id} not available for ${getPlatformKey()}`);
-      const asset = await resolveGitHubReleaseAsset(engine.repo, platSpec.assetRegex, cfg, signal);
+      const asset = await resolveGitHubReleaseAsset(platSpec.repo || engine.repo, platSpec.assetRegex, cfg, signal);
       const targetDir = path.join(getEnginesDir(cfg), engine.id);
       fs.mkdirSync(targetDir, { recursive: true });
 

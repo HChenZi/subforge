@@ -152,7 +152,7 @@ export async function extractLocalWav16k(episodeDir, workWavPath, explicitMediaF
     await execFileAsync(
       ffmpegExe,
       ffArgs,
-      { windowsHide: true, maxBuffer: 10 * 1024 * 1024, signal: opts.signal }
+      { windowsHide: true, maxBuffer: 10 * 1024 * 1024, ...(opts.signal ? { signal: opts.signal } : {}) }
     );
   } catch (err) {
     if (err.code === 'ENOENT') {
@@ -173,6 +173,7 @@ export function stageAsciiHotwords(hotwordsSrcPath, workDir) {
 }
 
 export async function runCrispAsr(workWavPath, outJsonPath, asrCfg, workDir, opts = {}) {
+  fs.mkdirSync(path.dirname(outJsonPath), { recursive: true });
   const outPrefix = outJsonPath.replace(/\.json$/i, '');
   const localHotwords = stageAsciiHotwords(asrCfg.hotwordsFile, workDir);
 
@@ -206,7 +207,7 @@ export async function runCrispAsr(workWavPath, outJsonPath, asrCfg, workDir, opt
       env,
       windowsHide: true,
       maxBuffer: 32 * 1024 * 1024,
-      signal: opts.signal,
+      ...(opts.signal ? { signal: opts.signal } : {}),
     });
   } catch (err) {
     if (fs.existsSync(outJsonPath) && fs.statSync(outJsonPath).size > 64) {

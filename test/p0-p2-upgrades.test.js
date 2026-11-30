@@ -14,6 +14,7 @@ import { evaluateCueTranslation } from '../src/qc.js';
 import { buildAssFile, buildSrtFiles } from '../src/srt.js';
 import { buildBatchTranslationPrompts } from '../src/languages/prompts.js';
 import { downloadFileWithResume } from '../src/runtime/downloader.js';
+import { extractAlignedWords } from '../src/segmenter.js';
 
 const baseCfg = loadConfig({ ignoreLocalConfig: true });
 
@@ -174,4 +175,19 @@ test('Polish Fixes: unified desktop runtimeRoot, exact media baseName match & co
     conciseHint: true,
   });
   assert.ok(concise.userPrompt.includes('极度精简口语化'));
+});
+
+test('Segmenter fallback: synthesizes proportional word timestamps when ASR omits words[] (e.g. CrispASR without aligner)', () => {
+  const words = extractAlignedWords({
+    transcription: [
+      {
+        offsets: { from: 1000, to: 5000 },
+        text: 'Hello everyone, welcome to SubForge.',
+      },
+    ],
+  });
+  assert.equal(words.length, 5);
+  assert.equal(words[0].text, 'Hello');
+  assert.equal(words[4].text, 'SubForge.');
+  assert.ok(words[0].start >= 1.0 && words[4].end <= 5.05);
 });

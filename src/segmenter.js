@@ -62,9 +62,28 @@ export function extractAlignedWords(alignedAsrJson) {
   const segments = alignedAsrJson?.transcription || [];
 
   segments.forEach((seg, segIdx) => {
-    const segText = String(seg.text || '');
+    const segText = String(seg.text || '').trim();
     let cursor = 0;
-    const rawWords = (seg.words || []).filter((w) => String(w?.text || '').trim());
+    let rawWords = (seg.words || []).filter((w) => String(w?.text || '').trim());
+
+    // Graceful fallback when ASR ran without a ForcedAligner (e.g. CrispASR without -am):
+    // synthesize proportional word-level timestamps across the segment's [from, to] span.
+    if (rawWords.length === 0 && segText) {
+      const segFrom = Number(seg.offsets?.from ?? 0);
+      const segTo = Number(seg.offsets?.to ?? segFrom + Math.max(1000, segText.length * 70));
+      const span = Math.max(100, segTo - segFrom);
+      const tokens = /\s/.test(segText)
+        ? segText.split(/\s+/).filter(Boolean)
+        : [...segText].filter((ch) => ch.trim());
+      const totalChars = Math.max(1, tokens.reduce((s, t) => s + t.length, 0));
+      let acc = 0;
+      rawWords = tokens.map((tok) => {
+        const wFrom = segFrom + Math.round((acc / totalChars) * span);
+        acc += tok.length;
+        const wTo = segFrom + Math.round((acc / totalChars) * span);
+        return { text: tok, offsets: { from: wFrom, to: Math.max(wFrom + 40, wTo) } };
+      });
+    }
 
     for (let i = 0; i < rawWords.length; i++) {
       const w = rawWords[i];

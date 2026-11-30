@@ -69,7 +69,7 @@ export async function ingestVideoUrl(url, cfg, opts = {}) {
   logger.log(`[ingest] Probing video metadata via yt-dlp: ${url}`);
 
   const metaArgs = ['--dump-single-json', '--no-playlist', '--no-warnings', url];
-  const { stdout } = await runCmd(ytDlpExe, metaArgs, { signal: opts.signal });
+  const { stdout } = await runCmd(ytDlpExe, metaArgs, opts.signal ? { signal: opts.signal } : {});
   const info = JSON.parse(String(stdout || '{}').trim() || '{}');
 
   const folderName = sanitizeFolderTitle(info.title, info.upload_date, info.id);
@@ -118,7 +118,7 @@ export async function ingestVideoUrl(url, cfg, opts = {}) {
   }
   dlArgs.push(url);
 
-  await runCmd(ytDlpExe, dlArgs, { signal: opts.signal });
+  await runCmd(ytDlpExe, dlArgs, opts.signal ? { signal: opts.signal } : {});
 
   const downloaded = findEpisodeMediaSource(episodeDir);
   if (!downloaded?.path) {

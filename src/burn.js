@@ -74,7 +74,7 @@ export async function burnSubtitlesToVideo({
       execFileAsync(exe, a, { windowsHide: true, maxBuffer: 16 * 1024 * 1024, ...o }));
 
   try {
-    await run(ffmpegExe, args, { signal });
+    await run(ffmpegExe, args, signal ? { signal } : {});
     if (fs.existsSync(tmpOut)) {
       fs.renameSync(tmpOut, outputPath);
     }

@@ -58,6 +58,12 @@ jobs:
           npx --no-install tauri icon src-tauri/icons/icon.png
           npm run build:sidecar
 
+      - name: Run real-binary cross-platform E2E smoke test
+        timeout-minutes: 5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/smoke-test-binary.mjs
+
       - name: Build Tauri v2 bundle
         uses: tauri-apps/tauri-action@v0
         timeout-minutes: 25

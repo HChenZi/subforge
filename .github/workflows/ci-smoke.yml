@@ -1,0 +1,49 @@
+name: Cross-Platform Smoke Test (Win / macOS / Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  smoke-test:
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, macos-latest, ubuntu-22.04]
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure FFmpeg is available (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Ensure FFmpeg is available (macOS)
+        if: matrix.platform == 'macos-latest'
+        run: brew install ffmpeg
+
+      - name: Run core unit tests
+        timeout-minutes: 5
+        run: npm test
+
+      - name: Build standalone subforge-cli SEA binary
+        working-directory: desktop
+        timeout-minutes: 8
+        run: |
+          npm install
+          npm run build:sidecar
+
+      - name: Run real-binary E2E smoke test (install layout, neutral cwd, sidecar GUI/API, live catalog, FFmpeg burn)
+        timeout-minutes: 5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/smoke-test-binary.mjs

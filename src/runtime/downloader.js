@@ -23,35 +23,130 @@ export function buildHfDownloadUrl(repo, file, cfg = {}) {
   return `${base}/${repo}/resolve/main/${encodeURIComponent(file).replace(/%2F/g, '/')}`;
 }
 
-export async function resolveGitHubReleaseAsset(repo, assetRegexStr, cfg = {}, signal = null) {
-  const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
-  const res = await fetch(apiUrl, {
-    headers: {
-      'User-Agent': 'SubForge/0.0.1',
-      Accept: 'application/vnd.github+json',
-    },
-    signal,
-  });
-  if (!res.ok) {
-    throw new Error(`GitHub API error (${res.status}) fetching latest release for ${repo}`);
-  }
-  const release = await res.json();
-  const re = new RegExp(assetRegexStr, 'i');
-  const asset = (release.assets || []).find((a) => re.test(a.name));
-  if (!asset) {
-    throw new Error(`No release asset matching /${assetRegexStr}/ in ${repo} (${release.tag_name})`);
-  }
+function applyGithubMirror(rawUrl, cfg = {}) {
   const prefix = String(cfg.runtime?.githubMirrorPrefix || '').trim();
-  const downloadUrl = prefix
-    ? `${prefix.replace(/\/+$/, '')}/${asset.browser_download_url}`
-    : asset.browser_download_url;
+  return prefix ? `${prefix.replace(/\/+$/, '')}/${rawUrl}` : rawUrl;
+}
 
-  return {
-    tag: release.tag_name,
-    name: asset.name,
-    sizeBytes: asset.size,
-    url: downloadUrl,
+async function resolveGitHubAssetViaHtml(repo, re, cfg = {}, signal = null) {
+  const fetchOpts = {
+    headers: { 'User-Agent': 'SubForge/0.0.1' },
+    redirect: 'follow',
+    ...(signal ? { signal } : {}),
   };
+
+  // Discover candidate release tags from /releases/latest redirect + /releases page
+  const candidateTags = [];
+  try {
+    const latRes = await fetch(`https://github.com/${repo}/releases/latest`, {
+      ...fetchOpts,
+      redirect: 'manual',
+    });
+    const loc = latRes.headers.get('location') || '';
+    const latestTag = loc.split('/tag/')[1]?.split(/[?#]/)[0] || '';
+    if (latestTag) candidateTags.push(decodeURIComponent(latestTag));
+  } catch { /* ignore */ }
+
+  try {
+    const listRes = await fetch(`https://github.com/${repo}/releases`, fetchOpts);
+    if (listRes.ok) {
+      const html = await listRes.text();
+      const escaped = repo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const matches = html.matchAll(new RegExp(`/${escaped}/releases/tag/([^"'/?#]+)`, 'gi'));
+      for (const m of matches) {
+        const tag = decodeURIComponent(m[1]);
+        if (!candidateTags.includes(tag)) candidateTags.push(tag);
+        if (candidateTags.length >= 8) break;
+      }
+    }
+  } catch { /* ignore */ }
+
+  if (!candidateTags.includes('latest')) candidateTags.push('latest');
+
+  for (const tag of candidateTags.slice(0, 8)) {
+    const expRes = await fetch(
+      `https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(tag)}`,
+      fetchOpts
+    );
+    if (!expRes.ok) continue;
+    const html = await expRes.text();
+    const links = html.matchAll(/href="(\/[^"]+\/releases\/download\/[^"]+\/([^"/]+))"/g);
+    for (const m of links) {
+      const relHref = m[1];
+      const fileName = decodeURIComponent(m[2]);
+      if (re.test(fileName)) {
+        const rawUrl = `https://github.com${relHref}`;
+        return {
+          tag,
+          name: fileName,
+          sizeBytes: 0,
+          url: applyGithubMirror(rawUrl, cfg),
+        };
+      }
+    }
+  }
+  return null;
+}
+
+export async function resolveGitHubReleaseAsset(repo, assetRegexStr, cfg = {}, signal = null) {
+  const re = new RegExp(assetRegexStr, 'i');
+  const apiHeaders = {
+    'User-Agent': 'SubForge/0.0.1',
+    Accept: 'application/vnd.github+json',
+  };
+  const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+  if (ghToken) apiHeaders.Authorization = `Bearer ${ghToken}`;
+
+  const fetchOpts = { headers: apiHeaders, ...(signal ? { signal } : {}) };
+
+  const matchInRelease = (release) => {
+    const asset = (release?.assets || []).find((a) => re.test(a.name));
+    if (!asset) return null;
+    return {
+      tag: release.tag_name,
+      name: asset.name,
+      sizeBytes: asset.size || 0,
+      url: applyGithubMirror(asset.browser_download_url, cfg),
+    };
+  };
+
+  // 1. Try GitHub API /releases/latest, then /releases?per_page=10 (handles repos like llama.cpp & whisper.cpp
+  //    whose latest tag may be a metadata/source-only tag while recent build tags carry binaries).
+  let apiRateLimitedOrFailed = false;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, fetchOpts);
+    if (res.ok) {
+      const latest = await res.json();
+      const hit = matchInRelease(latest);
+      if (hit) return hit;
+    } else if (res.status === 403 || res.status === 429) {
+      apiRateLimitedOrFailed = true;
+    }
+
+    if (!apiRateLimitedOrFailed) {
+      const listRes = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, fetchOpts);
+      if (listRes.ok) {
+        const releases = await listRes.json();
+        if (Array.isArray(releases)) {
+          for (const rel of releases) {
+            const hit = matchInRelease(rel);
+            if (hit) return hit;
+          }
+        }
+      } else if (listRes.status === 403 || listRes.status === 429) {
+        apiRateLimitedOrFailed = true;
+      }
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal?.aborted) throw err;
+    apiRateLimitedOrFailed = true;
+  }
+
+  // 2. Fallback to GitHub public HTML releases / expanded_assets (avoids 60/hr unauthenticated API limit)
+  const htmlHit = await resolveGitHubAssetViaHtml(repo, re, cfg, signal);
+  if (htmlHit) return htmlHit;
+
+  throw new Error(`No release asset matching /${assetRegexStr}/ in ${repo}`);
 }
 
 export async function computeFileSha256(filePath) {

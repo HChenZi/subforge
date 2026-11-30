@@ -2,13 +2,23 @@
 
 # SubForge
 
-An offline desktop application that generates bilingual subtitles from local media files or online video links. Free to use, with no length limits or environment setup.
+A lightweight, zero-Python offline bilingual subtitle engine & CLI — built for readable segmentation, context-aware translation of technical and long-form videos, and automated media-library batching.
 
 **English** | [**简体中文**](./README.zh-CN.md)
 
-[Download](../../releases) · [Quick Start](#quick-start) · [Key Features](#key-features) · [FAQ](#faq)
+[Positioning](#positioning--scope) · [Download](../../releases) · [Quick Start](#quick-start) · [Key Features](#key-features) · [CLI & Agents](#ai-agent--cli-integration-subforge-cli)
 
 </div>
+
+---
+
+## Positioning & Scope
+
+SubForge is **not** an all-in-one AI audio or video dubbing studio. It deliberately narrows its scope to doing one thing well: **producing reading-grade bilingual subtitles locally with minimal footprint**.
+
+- **Built for:** Long-form talks, technical videos, podcasts, and personal media libraries where natural line breaks, accurate domain terminology, bilingual `.ass` styling, and repeatable batch/CLI automation matter.
+- **Intentionally out of scope:** Voice cloning, AI dubbing, audiobook synthesis, or bundling a multi-gigabyte Python/PyTorch stack.
+- **Composable & permissive:** Packaged with Tauri v2, zero third-party npm runtime dependencies, native inference binaries, a standalone `--json` CLI (`subforge-cli`), and an **MIT** license for frictionless personal or commercial integration.
 
 ---
 
@@ -18,9 +28,11 @@ Download the installer for your platform from [**Releases**](../../releases). Py
 
 | Platform | Installer | Notes |
 |---|---|---|
-| Windows 10 / 11 (64-bit) | `SubForge_x64-setup.exe` | Run the installer and launch SubForge. Supports NVIDIA, AMD, and Intel GPUs as well as CPU mode. |
-| macOS (Apple Silicon / Intel) | `SubForge_aarch64.dmg` / `x64.dmg` | Drag to Applications. If Gatekeeper prompts on first launch, choose *Open Anyway* under *System Settings -> Privacy & Security*. |
-| Linux (64-bit) | `SubForge_amd64.AppImage` | Mark as executable (`chmod +x`) and launch. |
+| Windows 10 / 11 (64-bit) | `SubForge_*_x64_en-US.msi` / `x64-setup.exe` | `.msi` is recommended if antivirus software interferes with NSIS temp extraction. Supports NVIDIA, AMD, Intel GPUs and CPU mode. |
+| macOS (Apple Silicon) | `SubForge_*_aarch64.dmg` | Drag to Applications. If Gatekeeper prompts on first launch, choose *Open Anyway* under *System Settings -> Privacy & Security*. (Intel Mac is currently source-only.) |
+| Linux (64-bit) | `SubForge_*_amd64.AppImage` / `.deb` | Mark `.AppImage` as executable (`chmod +x`) or install `.deb` on Ubuntu/Debian. |
+
+> **Verification status:** End-to-end local pipeline runs (FFmpeg audio extraction, CrispASR recognition, segmentation, translation, `.srt`/`.ass`/`.vtt` export, and FFmpeg hard-sub burn-in) have been verified on Windows 11 x64. macOS (Apple Silicon) and Linux (Ubuntu x64) are covered by automated CI standalone-binary smoke tests and live upstream asset checks; please report platform-specific GUI issues via GitHub Issues.
 
 ---
 
@@ -37,10 +49,11 @@ Download the installer for your platform from [**Releases**](../../releases). Py
 
 ## Key Features
 
-- **Zero environment configuration.** Many local AI subtitle tools require installing Python, managing virtual environments, and matching multi-gigabyte PyTorch and CUDA builds. SubForge runs as a self-contained desktop app. Whether your machine uses an NVIDIA, AMD, or Intel GPU, Apple Silicon, or integrated graphics, the built-in manager downloads the appropriate engine and weights directly from the interface.
-- **Context-aware translation.** Translating captions one line at a time often breaks sentences split across cues and mistranslates polysemous terms (such as translating a network *port* as a harbor, a software *image* as a picture, or *free* memory as "free of charge"). SubForge translates ~20 surrounding lines together with the video's title and description for accurate, idiomatic output.
-- **Clean segmentation and layout.** Subtitles are grouped at natural speech pauses and clause boundaries rather than flashing a few words at a time or stacking into multi-line blocks, while keeping URLs, abbreviations, and version numbers intact.
-- **Modest hardware requirements & multi-format export.** Speech recognition and translation alternate on GPU memory so 8 GB cards and CPU-only laptops can process long recordings reliably. Supports 10 languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`) and exports `.srt`, two-layer `.ass`, and `.vtt`.
+- **Zero Python / PyTorch stack.** Unlike heavy AI media studios that bundle Python environments and multi-gigabyte PyTorch/CUDA toolchains, SubForge ships as a compact native desktop app and CLI. Whether you run NVIDIA, AMD, Intel GPUs, Apple Silicon, or CPU-only laptops, the built-in manager fetches the matching native inference binaries and weights directly.
+- **Context & glossary-aware translation.** Translating captions line by line breaks cross-cue sentences and mistranslates polysemous domain terms (e.g. network *port* → harbor, container *image* → picture, memory *free* → "free of charge"). SubForge translates ~20 surrounding lines together with the video's title, description, and customizable glossary, plus optional `polish` and `audit` passes.
+- **Reading-grade segmentation & deterministic QC.** Subtitles are grouped via word-aligned dynamic programming at natural speech pauses and clause boundaries—not dubbing-oriented raw chunks—avoiding rapid micro-flashes or multi-line blocks while keeping URLs, abbreviations, and version numbers intact.
+- **Low-VRAM scheduling & multi-format export.** ASR and LLM translation alternate on GPU memory with automatic hybrid CPU/GPU offload, allowing 8 GB cards and CPU-only machines to handle long recordings reliably. Supports 10 languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`) and exports `.srt`, two-layer `.ass`, and `.vtt`.
+- **Headless batching & Agent-ready CLI.** Built for automated media libraries (`batch --mode missing`) and scripting via a standalone `subforge-cli` with clean `--json` stdout output.
 
 ---
 

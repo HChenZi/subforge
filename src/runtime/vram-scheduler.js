@@ -60,7 +60,7 @@ export class VramScheduler {
     if (liveEp) return liveEp;
 
     throw new Error(
-      `No translation model ready. Install a model via \`subforge models install ${targetId || 'hy-mt3-7b-q4_k_m'}\` or start a local OpenAI-compatible server.`
+      `No translation model ready. Install a model via \`subforge-cli models install ${targetId || 'hy-mt3-7b-q4_k_m'}\` or start a local OpenAI-compatible server.`
     );
   }
 

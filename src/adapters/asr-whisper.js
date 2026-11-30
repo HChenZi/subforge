@@ -58,7 +58,7 @@ export async function runWhisperCppAsr(workWavPath, outJsonPath, asrCfg, _workDi
   await execFileAsync(asrCfg.exe, args, {
     windowsHide: true,
     maxBuffer: 32 * 1024 * 1024,
-    signal: opts.signal,
+    ...(opts.signal ? { signal: opts.signal } : {}),
   });
 
   if (fs.existsSync(outJsonPath)) {
