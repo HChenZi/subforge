@@ -256,5 +256,7 @@ async function main() {
 
 main().catch((err) => {
   console.error('[smoke] FAILED:', err.message);
+  if (err.stdout) console.error('[smoke] STDOUT:', String(err.stdout).trim());
+  if (err.stderr) console.error('[smoke] STDERR:', String(err.stderr).trim());
   process.exit(1);
 });

@@ -86,6 +86,10 @@ export async function burnSubtitlesToVideo({
     if (err.code === 'ENOENT') {
       throw new Error(`\`${ffmpegExe}\` executable not found. Install FFmpeg via SubForge Models & Engines.`);
     }
+    const stderrTail = err.stderr ? `\n${String(err.stderr).trim().slice(-600)}` : '';
+    if (stderrTail) {
+      throw new Error(`${err.message}${stderrTail}`);
+    }
     throw err;
   }
 }
